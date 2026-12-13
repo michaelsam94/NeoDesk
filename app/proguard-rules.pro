@@ -22,7 +22,6 @@
 -keep class * extends androidx.room.RoomDatabase { *; }
 -keep @androidx.room.Entity class * { *; }
 -keep class net.zetetic.** { *; }
--keep class com.google.mediapipe.** { *; }
 -keep class com.google.protobuf.** { *; }
 -dontwarn com.google.protobuf.**
 -keep class com.tom_roush.** { *; }
@@ -33,6 +32,4 @@
 -dontwarn org.bouncycastle.**
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn com.gemalto.jp2.**
--dontwarn com.google.ai.edge.litertlm.**
 -dontwarn com.google.auto.value.extension.memoized.**
--dontwarn com.google.mediapipe.proto.**

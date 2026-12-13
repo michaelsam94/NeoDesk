@@ -16,7 +16,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.work.runtime)
     implementation(libs.pdfbox.android)
-    implementation(libs.mlkit.document.scanner)
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)

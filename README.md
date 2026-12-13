@@ -41,8 +41,9 @@ The app picks a route from connectivity, the offline-only preference, document s
 | Situation | Answer |
 |---|---|
 | Online, and the content is allowed to leave the device | Cloud model through the company gateway |
-| Offline, local-only document, or offline-only mode, with the Gemma-class model downloaded | On-device generation |
-| Same cases, without that model | Cited passages only, no generated text |
+| Offline, local-only document, or offline-only mode | Cited passages from documents on this device |
+
+The release APK does not bundle the MediaPipe model runtime. That runtime is what made earlier builds larger than 300 MB. Answers on a phone without a company gateway stay on the device and quote indexed passages.
 
 Documents marked local-only are not sent to the cloud. A blocked prompt (for example a private key) is not sent either.
 

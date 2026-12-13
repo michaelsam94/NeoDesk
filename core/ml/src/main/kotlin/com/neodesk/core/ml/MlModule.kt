@@ -10,6 +10,6 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class MlModule {
-    @Binds abstract fun embedder(impl: MediaPipeEmbedder): EmbeddingEngine
-    @Binds abstract fun llm(impl: MediaPipeOnDeviceLlm): OnDeviceLlm
+    @Binds abstract fun embedder(impl: LocalEmbedder): EmbeddingEngine
+    @Binds abstract fun llm(impl: UnavailableOnDeviceLlm): OnDeviceLlm
 }

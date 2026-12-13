@@ -4,13 +4,16 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
@@ -84,6 +87,7 @@ class MainActivity : ComponentActivity() {
 private fun NeoDeskNav() {
     val nav = rememberNavController()
     val destinations = listOf(ChatRoute to "Chat", KnowledgeRoute to "Knowledge", ActivityRoute to "Activity", SettingsRoute to "Settings")
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
     NavigationSuiteScaffold(
         navigationSuiteItems = {
             destinations.forEach { (route, label) ->
@@ -99,9 +103,9 @@ private fun NeoDeskNav() {
                     icon = {
                         Icon(
                             when (label) {
-                                "Chat" -> Icons.Outlined.SmartToy
-                                "Knowledge" -> Icons.Outlined.Description
-                                "Activity" -> Icons.Outlined.Shield
+                                "Chat" -> Icons.AutoMirrored.Outlined.List
+                                "Knowledge" -> Icons.Outlined.Search
+                                "Activity" -> Icons.Outlined.Info
                                 else -> Icons.Outlined.Settings
                             },
                             contentDescription = label,
@@ -167,5 +171,6 @@ private fun NeoDeskNav() {
                 deepLinks = listOf(navDeepLink<OutboxRoute>(basePath = "neodesk://app/agent/outbox")),
             ) { OutboxScreen() }
         }
+    }
     }
 }

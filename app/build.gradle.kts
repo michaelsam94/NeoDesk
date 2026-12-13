@@ -8,6 +8,9 @@ android {
     namespace = "com.neodesk.app"
     defaultConfig {
         applicationId = "com.neodesk.app"
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
     flavorDimensions += "backend"
     productFlavors {

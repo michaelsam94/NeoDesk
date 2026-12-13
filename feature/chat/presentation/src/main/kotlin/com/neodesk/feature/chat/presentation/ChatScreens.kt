@@ -19,8 +19,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.StopCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,13 +47,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.mikepenz.markdown.m3.Markdown
+import com.mikepenz.markdown.m3.markdownColor
 import com.neodesk.core.designsystem.theme.AssistantBubbleShape
 import com.neodesk.core.designsystem.theme.Brand400
-import com.neodesk.core.designsystem.theme.Brand50
 import com.neodesk.core.designsystem.theme.Guard400
 import com.neodesk.core.designsystem.theme.Guard50
-import com.neodesk.core.designsystem.theme.Neutral100
-import com.neodesk.core.designsystem.theme.Neutral200
+import com.neodesk.core.designsystem.theme.Neutral900
 import com.neodesk.core.designsystem.theme.Spacing
 import com.neodesk.core.designsystem.theme.UserBubbleShape
 import com.neodesk.core.domain.error.AppError
@@ -250,7 +249,13 @@ fun ChatThreadScreen(
         }
     }
     var draft by rememberSaveable { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().widthIn(max = 760.dp).padding(horizontal = Spacing.lg)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .widthIn(max = 760.dp)
+            .padding(horizontal = Spacing.lg),
+    ) {
         Text(state.routeLabel, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(vertical = Spacing.sm))
         val listState = rememberLazyListState()
         LazyColumn(
@@ -270,7 +275,7 @@ fun ChatThreadScreen(
             Text(
                 banner,
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Guard50).border(1.dp, Guard400, RoundedCornerShape(8.dp)).padding(Spacing.md),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = Neutral900,
             )
         }
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -284,7 +289,15 @@ fun ChatThreadScreen(
                 modifier = Modifier.weight(1f),
                 placeholder = { Text("Ask NeoDesk") },
                 shape = MaterialTheme.shapes.extraLarge,
-                colors = TextFieldDefaults.colors(focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent),
+                colors = TextFieldDefaults.colors(
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                    focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                    unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                ),
             )
             TextButton(
                 onClick = {
@@ -297,7 +310,7 @@ fun ChatThreadScreen(
                     contentDescription = if (state.streaming) "Stop generating" else "Send message"
                 },
             ) {
-                Icon(if (state.streaming) Icons.Outlined.StopCircle else Icons.Outlined.Add, contentDescription = null, tint = Brand400)
+                Icon(if (state.streaming) Icons.Outlined.Close else Icons.Outlined.Add, contentDescription = null, tint = Brand400)
             }
         }
     }
@@ -310,21 +323,27 @@ private fun MessageBubble(message: Message) {
         modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs),
         horizontalAlignment = if (user) Alignment.End else Alignment.Start,
     ) {
+        val container = if (user) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+        val content = if (user) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
         Column(
             modifier = Modifier
                 .clip(if (user) UserBubbleShape else AssistantBubbleShape)
-                .background(if (user) Brand50 else Neutral100)
-                .border(if (user) 0.dp else 1.dp, Neutral200, if (user) UserBubbleShape else AssistantBubbleShape)
+                .background(container)
+                .border(if (user) 0.dp else 1.dp, MaterialTheme.colorScheme.outline, if (user) UserBubbleShape else AssistantBubbleShape)
                 .padding(Spacing.md),
         ) {
             if (!user) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.SmartToy, contentDescription = "Assistant", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(" NeoDesk", style = MaterialTheme.typography.labelSmall)
+                    Icon(Icons.Outlined.Person, contentDescription = "Assistant", tint = content)
+                    Text(" NeoDesk", style = MaterialTheme.typography.labelSmall, color = content)
                 }
             }
-            if (user) Text(message.contentLocal, style = MaterialTheme.typography.bodyLarge)
-            else Markdown(message.contentLocal.ifBlank { "…" }, modifier = Modifier.heightIn(min = 24.dp))
+            if (user) Text(message.contentLocal, style = MaterialTheme.typography.bodyLarge, color = content)
+            else Markdown(
+                message.contentLocal.ifBlank { "…" },
+                colors = markdownColor(text = content),
+                modifier = Modifier.heightIn(min = 24.dp),
+            )
             if (message.citations.isNotEmpty()) {
                 val rowState = rememberLazyListState()
                 LazyRow(
@@ -337,6 +356,7 @@ private fun MessageBubble(message: Message) {
                             "${citation.documentTitle} p. ${citation.page}",
                             modifier = Modifier.widthIn(max = 220.dp).border(1.dp, Brand400, RoundedCornerShape(8.dp)).padding(Spacing.sm)
                                 .semantics { contentDescription = "Open source: ${citation.documentTitle} p. ${citation.page}" },
+                            color = content,
                             maxLines = 1,
                         )
                     }
