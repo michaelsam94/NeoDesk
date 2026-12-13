@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction android:key="gateway_url" android:title="Gateway URL" android:restrictionType="string" />
+    <restriction android:key="tenant_id" android:title="Tenant" android:restrictionType="string" />
+    <restriction android:key="allowed_tools" android:title="Allowed tools" android:restrictionType="string" />
+    <restriction android:key="pii_policy_level" android:title="PII policy" android:restrictionType="string" android:defaultValue="standard" />
+    <restriction android:key="offline_model_allowed" android:title="Offline model allowed" android:restrictionType="bool" android:defaultValue="true" />
+    <restriction android:key="transport" android:title="Transport" android:restrictionType="string" android:defaultValue="sse" />
+    <restriction android:key="block_screenshots" android:title="Block screenshots" android:restrictionType="bool" android:defaultValue="false" />
+    <restriction android:key="oidc_issuer" android:title="OIDC issuer" android:restrictionType="string" />
+    <restriction android:key="oidc_client_id" android:title="OIDC client id" android:restrictionType="string" />
+    <restriction android:key="company_name" android:title="Company" android:restrictionType="string" />
+    <restriction android:key="internal_domains" android:title="Internal domains" android:restrictionType="string" />
+    <restriction android:key="cert_pins" android:title="Certificate pins" android:restrictionType="string" />
+    <restriction android:key="national_id_formats" android:title="National ID formats" android:restrictionType="string" android:defaultValue="EGYPT,KSA,UAE,ES_DNI" />
+    <restriction android:key="mask_internal_hosts" android:title="Mask internal hosts" android:restrictionType="bool" android:defaultValue="true" />
+    <restriction android:key="allow_unmask" android:title="Allow local unmask" android:restrictionType="bool" android:defaultValue="true" />
+</restrictions>

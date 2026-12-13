@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fgs_public_title">NeoDesk is working</string>
+    <string name="fgs_ingest_title">Indexing %1$s</string>
+    <string name="fgs_ingest_body">Chunk %1$d of %2$d · %3$d/%4$d documents</string>
+    <string name="fgs_ingest_stop">Cancel indexing</string>
+    <string name="fgs_model_title">Downloading offline model</string>
+    <string name="fgs_model_body">%1$d of %2$d MB</string>
+    <string name="fgs_model_stop">Cancel download</string>
+    <string name="fgs_paused_title">Indexing paused, will resume</string>
+    <string name="fgs_paused_body">Indexing paused, resumes automatically.</string>
+</resources>

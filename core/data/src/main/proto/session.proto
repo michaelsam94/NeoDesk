@@ -1,0 +1,20 @@
+syntax = "proto3";
+option java_package = "com.neodesk.core.data.proto";
+option java_multiple_files = true;
+
+message SessionPreferences {
+  bytes access_token_ciphertext = 1;
+  bytes refresh_token_ciphertext = 2;
+  string subject = 3;
+  string email = 4;
+  string display_name = 5;
+  int64 access_token_expiry_epoch_ms = 6;
+  bool disclosure_accepted = 7;
+  bool offline_only = 8;
+  bool use_dynamic_color = 9;
+  bool read_aloud_enabled = 10;
+  string theme = 11;
+  int32 notification_denial_count = 12;
+  string installation_id = 13;
+  bool prefer_on_device = 14;
+}
