@@ -32,3 +32,7 @@
 -dontwarn okhttp3.**
 -dontwarn org.bouncycastle.**
 -dontwarn com.google.errorprone.annotations.**
+-dontwarn com.gemalto.jp2.**
+-dontwarn com.google.ai.edge.litertlm.**
+-dontwarn com.google.auto.value.extension.memoized.**
+-dontwarn com.google.mediapipe.proto.**
