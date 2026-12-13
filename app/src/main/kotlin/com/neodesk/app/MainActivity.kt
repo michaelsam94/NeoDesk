@@ -122,11 +122,19 @@ private fun NeoDeskNav() {
                 }
             }
             composable<ManagedErrorRoute> { ManagedConfigErrorScreen() }
-            composable<ChatRoute> { ConversationListScreen(onOpen = { nav.navigate(ThreadRoute(it)) }) }
+            composable<ChatRoute> {
+                ConversationListScreen(
+                    onOpen = { nav.navigate(ThreadRoute(it)) },
+                    onNew = { nav.navigate(ThreadRoute("new")) },
+                )
+            }
             composable<ThreadRoute>(
                 deepLinks = listOf(navDeepLink<ThreadRoute>(basePath = "neodesk://app/chat")),
             ) { entry ->
-                ChatThreadScreen(entry.toRoute<ThreadRoute>().conversationId)
+                ChatThreadScreen(
+                    conversationId = entry.toRoute<ThreadRoute>().conversationId,
+                    onStarted = { id -> nav.navigate(ThreadRoute(id)) { popUpTo(ChatRoute) } },
+                )
             }
             composable<KnowledgeRoute> { KnowledgeScreen(onOpen = { nav.navigate(ViewerRoute(it)) }) }
             composable<ViewerRoute>(

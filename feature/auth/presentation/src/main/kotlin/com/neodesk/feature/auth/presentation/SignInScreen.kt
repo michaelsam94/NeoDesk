@@ -9,6 +9,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -35,15 +37,20 @@ class SignInViewModel @Inject constructor(
     val session = sessions.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val company = kotlinx.coroutines.flow.flow { emit(config.current().companyName) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
+    var error by mutableStateOf<String?>(null)
+        private set
 
     fun signIn(onDone: () -> Unit) {
         viewModelScope.launch {
+            error = null
             when (val start = signIn.start()) {
                 is Outcome.Success -> if (start.value == "neodesk://debug-signin") {
                     signIn.complete(start.value)
                     onDone()
+                } else {
+                    error = "Corporate sign-in needs a browser session. Use Continue on this device when no gateway is assigned."
                 }
-                is Outcome.Failure -> Unit
+                is Outcome.Failure -> error = "This device has no company gateway yet. NeoDesk can still answer from documents on the phone."
             }
         }
     }
@@ -52,14 +59,25 @@ class SignInViewModel @Inject constructor(
 @Composable
 fun SignInScreen(onSignedIn: () -> Unit, viewModel: SignInViewModel = hiltViewModel()) {
     val company by viewModel.company.collectAsStateWithLifecycle()
+    val local = company.isBlank() || company == "this device"
     Column(
         Modifier.fillMaxSize().padding(Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("NeoDesk", style = MaterialTheme.typography.headlineLarge)
-        Text("Sign in with your corporate account for $company.", style = MaterialTheme.typography.bodyLarge)
-        Button(onClick = { viewModel.signIn(onSignedIn) }) { Text("Continue with SSO") }
+        Text(
+            if (local) {
+                "No company gateway is assigned. Continue on this device and NeoDesk answers from your documents without sending the question to a server."
+            } else {
+                "Sign in with your corporate account for $company."
+            },
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Button(onClick = { viewModel.signIn(onSignedIn) }) {
+            Text(if (local) "Continue on this device" else "Continue with SSO")
+        }
+        viewModel.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
 }
 

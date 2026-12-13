@@ -242,7 +242,11 @@ class ManagedRestrictions @Inject constructor(
         debugPreview = true,
     )
 
-    private fun emptyConfig() = debugPreview().copy(configured = false, debugPreview = false, companyName = "")
+    private fun emptyConfig() = debugPreview().copy(
+        configured = false,
+        gatewayUrl = "",
+        companyName = "this device",
+    )
 }
 
 @Singleton

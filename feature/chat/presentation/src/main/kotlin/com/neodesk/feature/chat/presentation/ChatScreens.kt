@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.StopCircle
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -76,8 +77,10 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
@@ -122,6 +125,8 @@ class ChatViewModel @Inject constructor(
     private val conversationId = MutableStateFlow<String?>(null)
     private val draft = MutableStateFlow("")
     private val error = MutableStateFlow<String?>(null)
+    private val started = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val startedIds = started.asSharedFlow()
 
     val state = combine(
         combine(
@@ -177,6 +182,7 @@ class ChatViewModel @Inject constructor(
                     conversationId.value = result.value
                     draft.value = ""
                     error.value = null
+                    started.tryEmit(result.value)
                 }
                 is com.neodesk.core.domain.error.Outcome.Failure -> error.value = render(result.error)
             }
@@ -202,24 +208,47 @@ class ChatViewModel @Inject constructor(
 }
 
 @Composable
-fun ConversationListScreen(onOpen: (String) -> Unit, viewModel: ChatViewModel = hiltViewModel()) {
+fun ConversationListScreen(
+    onOpen: (String) -> Unit,
+    onNew: () -> Unit,
+    viewModel: ChatViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LazyColumn(contentPadding = PaddingValues(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         item {
             Text("Conversations", style = MaterialTheme.typography.headlineMedium)
         }
+        item {
+            Button(onClick = onNew) { Text("New conversation") }
+        }
+        if (state.conversations.isEmpty()) {
+            item {
+                Text("No conversations yet. Start one and ask a question. Until a company gateway is assigned, NeoDesk answers on this device.")
+            }
+        }
         items(state.conversations, key = { it.id }) { conversation ->
             TextButton(onClick = { onOpen(conversation.id) }, modifier = Modifier.fillMaxWidth()) {
-                Text(conversation.title, modifier = Modifier.fillMaxWidth())
+                Text(conversation.title.ifBlank { "Untitled" }, modifier = Modifier.fillMaxWidth())
             }
         }
     }
 }
 
 @Composable
-fun ChatThreadScreen(conversationId: String?, viewModel: ChatViewModel = hiltViewModel()) {
+fun ChatThreadScreen(
+    conversationId: String?,
+    onStarted: (String) -> Unit = {},
+    viewModel: ChatViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(conversationId) { viewModel.open(conversationId) }
+    LaunchedEffect(conversationId) {
+        if (conversationId != null && conversationId != "new") viewModel.open(conversationId)
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.startedIds.collect { id ->
+            if (conversationId == "new") onStarted(id)
+        }
+    }
     var draft by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().widthIn(max = 760.dp).padding(horizontal = Spacing.lg)) {
         Text(state.routeLabel, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(vertical = Spacing.sm))
@@ -259,7 +288,10 @@ fun ChatThreadScreen(conversationId: String?, viewModel: ChatViewModel = hiltVie
             )
             TextButton(
                 onClick = {
-                    if (state.streaming) viewModel.stopGenerating() else viewModel.send()
+                    if (state.streaming) viewModel.stopGenerating() else {
+                        viewModel.send()
+                        draft = ""
+                    }
                 },
                 modifier = Modifier.padding(start = Spacing.sm).semantics {
                     contentDescription = if (state.streaming) "Stop generating" else "Send message"
